@@ -14,7 +14,7 @@ dependencies = [
 
 [[tool.uv.index]]
 name = "nxd"
-url = "https://registry.trynxd.com/index/"
+url = "https://nxd.trynxd.com/registry/index/"
 
 
 [tool.uv.sources]
