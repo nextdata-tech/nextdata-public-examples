@@ -183,7 +183,7 @@ growth = (
             ),
             "total_revenue": (
                 float64(),
-                "Total revenue reported by the company for the fiscal year, in the company's reporting currency.",
+                "Total revenue reported by the company for the fiscal year, in the company's reporting currency. Uses operating revenue when the source reports no total revenue for the company.",
             ),
             "revenue_growth": (
                 float64(),
