@@ -182,6 +182,22 @@ def _pinecone_documents_transformation(
         _logger.info(f"Documents from: {path} written to Pinecone")
 
 
+def _pivot_annual_statements(statements: pd.DataFrame) -> pd.DataFrame:
+    """Return one row per symbol and reporting date, with its net income and total revenue."""
+    metrics = ["net_income", "total_revenue", "operating_revenue"]
+    statements = statements[statements["metric"].isin(metrics)]
+    statements = (
+        statements.pivot_table(index=["symbol", "date"], columns="metric", values="value")
+        .reindex(columns=metrics)
+        .reset_index()
+    )
+    # Yahoo Finance can publish a bank's revenue as operating_revenue only. Pick
+    # one metric per symbol, so a growth rate never compares two definitions.
+    has_total_revenue = statements.groupby("symbol")["total_revenue"].transform("count") > 0
+    statements["total_revenue"] = statements["total_revenue"].where(has_total_revenue, statements["operating_revenue"])
+    return statements.drop(columns="operating_revenue")
+
+
 def _adls_databricks_growth_transformation(
     spark: SparkSession,
     income_statements: AzureDataLakeStorage,
@@ -202,8 +218,7 @@ def _adls_databricks_growth_transformation(
     history = history.groupby(["symbol", pd.Grouper(key="date", freq="Y")])["close"].last().reset_index()
     history["annual_return"] = history.groupby("symbol")["close"].pct_change()
 
-    statements = statements[statements["metric"].isin(["net_income", "total_revenue"])]
-    statements = statements.pivot_table(index=["symbol", "date"], columns="metric", values="value").reset_index()
+    statements = _pivot_annual_statements(statements)
     # growth rates
     statements["revenue_growth"] = statements.groupby("symbol")["total_revenue"].pct_change()
     statements["net_income_growth"] = statements.groupby("symbol")["net_income"].pct_change()
