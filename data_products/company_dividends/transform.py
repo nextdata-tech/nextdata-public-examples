@@ -57,10 +57,16 @@ def conform_anz_data(conn: duckdb.DuckDBPyConnection, data: list[dict]):
     )
 
 
+# The FX history is a ~1 MB response the provider builds on request. It usually starts
+# within a few seconds but can take well over 10, so the read timeout is generous.
+FX_CONNECT_TIMEOUT_SECS = 10
+FX_READ_TIMEOUT_SECS = 60
+
+
 def fetch_with_retries(url, retries=3, delay=2) -> str:
     for attempt in range(1, retries + 1):
         try:
-            resp = requests.get(url, timeout=10)
+            resp = requests.get(url, timeout=(FX_CONNECT_TIMEOUT_SECS, FX_READ_TIMEOUT_SECS))
             resp.raise_for_status()
             return resp.text
         except requests.RequestException as e:
