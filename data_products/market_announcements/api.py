@@ -30,13 +30,14 @@ class AnnouncementCompanies(BaseModel):
 
 
 class AnnouncementCompanyInfo(BaseModel):
-    symbol: str
+    # The feed omits these details for some securities, such as preferred shares.
+    symbol: str | None = None
     xid: str
-    asx_security_type: int = Field(validation_alias="ASXSecurityType")
-    display_name: str = Field(validation_alias="displayName")
+    asx_security_type: int | None = Field(validation_alias="ASXSecurityType", default=None)
+    display_name: str | None = Field(validation_alias="displayName", default=None)
     issue_type: str | None = Field(validation_alias="issueType", default=None)
     issue_type_name: str | None = Field(validation_alias="issueTypeName", default=None)
-    issue_type_code: int = Field(validation_alias="issueTypeCode")
+    issue_type_code: int | None = Field(validation_alias="issueTypeCode", default=None)
     isin: str | None = None
     xid_entity: int | None = Field(validation_alias="xidEntity", default=None)
     sector: str | None = None
